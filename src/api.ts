@@ -1,5 +1,6 @@
 import type { McpServiceConfig } from "./config.js";
 import { isProductApiKey } from "./credentials.js";
+import { MCP_SERVICE_VERSION } from "./config.js";
 
 export type ApiResult = {
   httpStatus: number;
@@ -27,12 +28,17 @@ export async function apiRequest(
     body?: unknown;
     apiKey?: string | null;
     sessionToken?: string | null;
+    /** Extra request headers (e.g. Idempotency-Key). Cannot override auth or network headers. */
+    headers?: Record<string, string>;
   } = {},
 ): Promise<ApiResult> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = {
+    ...(options.headers ?? {}),
     Accept: "application/json",
     "X-Veya-Network": cfg.network,
+    // Lets the API count MCP traffic (GET /v1/stats calls.mcpToBackend). Version only: no tool name, key or user data.
+    "X-Veya-Client": `mcp/${MCP_SERVICE_VERSION}`,
   };
   if (options.body !== undefined) {
     headers["Content-Type"] = "application/json";
