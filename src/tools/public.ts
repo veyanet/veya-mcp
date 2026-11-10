@@ -111,11 +111,40 @@ export function registerPublicTools(server: McpServer, cfg: McpServiceConfig): v
 export const NOT_VEYA_TX_MESSAGE =
   "This transaction is not a Veya receipt: it does not call Veya.sol on this network, or it was not found.";
 
-/** Never returns a bare null: a non-Veya or unknown tx gives { ok:false, code:"NOT_VEYA_TX" }. */
+export const VEYA_TX_NO_PROOF_MESSAGE =
+  "This transaction is on Veya.sol, but it is not a proof receipt: it stores no commitment that can be checked. Its Veya.sol events are listed.";
+
+/** Veya.sol event names in a mined transaction sent to the contract, or null when it is not a Veya.sol transaction. */
+export async function veyaEventsInTx(cfg: McpServiceConfig, txHash: string): Promise<string[] | null> {
+  const { ethers } = await import("ethers");
+  const { VEYA_ABI } = await import("@veyanet/sdk");
+  const provider = new ethers.JsonRpcProvider(cfg.rpcUrl);
+  const receipt = await provider.getTransactionReceipt(txHash);
+  if (!receipt || !receipt.to || receipt.to.toLowerCase() !== cfg.contractAddress.toLowerCase()) return null;
+  const iface = new ethers.Interface(VEYA_ABI as ConstructorParameters<typeof ethers.Interface>[0]);
+  const names: string[] = [];
+  for (const log of receipt.logs) {
+    if (log.address.toLowerCase() !== cfg.contractAddress.toLowerCase()) continue;
+    try {
+      const parsed = iface.parseLog({ topics: [...log.topics], data: log.data });
+      if (parsed) names.push(parsed.name);
+    } catch {
+      /* not a Veya.sol event */
+    }
+  }
+  return names;
+}
+
+/**
+ * Never returns a bare null: an unknown tx gives { ok:false, code:"NOT_VEYA_TX" }, and a Veya.sol
+ * transaction with no commitment (a spend record, a registration) gives { ok:false, code:"VEYA_TX_NO_PROOF" }
+ * with its event names, so a real Veya.sol transaction is never called "not Veya".
+ */
 export async function verifyTransactionTool(
   cfg: McpServiceConfig,
   txHash: string,
   verify: (hash: string) => Promise<unknown> = (hash) => createReadClient(cfg).verifyTransaction(hash),
+  veyaEvents: (hash: string) => Promise<string[] | null> = (hash) => veyaEventsInTx(cfg, hash),
 ) {
   const text = (v: unknown, isError = false) => ({
     ...(isError ? { isError: true } : {}),
@@ -131,6 +160,15 @@ export async function verifyTransactionTool(
     return text({ ok: false, code: "VERIFY_FAILED", message: err instanceof Error ? err.message : String(err) }, true);
   }
   if (result === null || result === undefined) {
+    let events: string[] | null = null;
+    try {
+      events = await veyaEvents(txHash.trim());
+    } catch {
+      events = null;
+    }
+    if (events) {
+      return text({ ok: false, code: "VEYA_TX_NO_PROOF", txHash: txHash.trim(), network: cfg.network, events, message: VEYA_TX_NO_PROOF_MESSAGE }, true);
+    }
     return text({ ok: false, code: "NOT_VEYA_TX", txHash: txHash.trim(), network: cfg.network, message: NOT_VEYA_TX_MESSAGE }, true);
   }
   return text(result);

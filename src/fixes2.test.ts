@@ -114,13 +114,22 @@ describe("fixes2 mcp", () => {
 
   // Bug 6
   it("verify_transaction returns NOT_VEYA_TX instead of bare null", async () => {
-    const r = await verifyTransactionTool(cfg, "0x" + "11".repeat(32), async () => null);
+    const r = await verifyTransactionTool(cfg, "0x" + "11".repeat(32), async () => null, async () => null);
     const body = JSON.parse(r.content[0].text) as { ok: boolean; code: string; message: string };
     assert.equal(r.isError, true); assert.equal(body.ok, false); assert.equal(body.code, "NOT_VEYA_TX"); assert.ok(body.message.length > 10);
-    const bad = JSON.parse((await verifyTransactionTool(cfg, "0x12", async () => null)).content[0].text) as { code: string };
+    const bad = JSON.parse((await verifyTransactionTool(cfg, "0x12", async () => null, async () => null)).content[0].text) as { code: string };
     assert.equal(bad.code, "INVALID_TX_HASH");
     const good = await verifyTransactionTool(cfg, "0x" + "22".repeat(32), async () => ({ verified: true }));
     assert.equal(good.isError, undefined);
+  });
+
+  it("verify_transaction: a Veya.sol tx with no commitment (SpendRecorded) is VEYA_TX_NO_PROOF, never 'not Veya'", async () => {
+    const r = await verifyTransactionTool(cfg, "0x" + "33".repeat(32), async () => null, async () => ["SpendRecorded"]);
+    const body = JSON.parse(r.content[0].text) as { ok: boolean; code: string; events: string[] };
+    assert.equal(r.isError, true); assert.equal(body.ok, false); assert.equal(body.code, "VEYA_TX_NO_PROOF"); assert.deepEqual(body.events, ["SpendRecorded"]);
+    // RPC failure while classifying falls back to NOT_VEYA_TX (never a crash, never a made-up verdict).
+    const down = JSON.parse((await verifyTransactionTool(cfg, "0x" + "44".repeat(32), async () => null, async () => { throw new Error("rpc down"); })).content[0].text) as { code: string };
+    assert.equal(down.code, "NOT_VEYA_TX");
   });
 
   // Bug 9 + info page
