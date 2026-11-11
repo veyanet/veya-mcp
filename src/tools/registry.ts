@@ -7,11 +7,24 @@ import { createReadClient, parseHexBytes } from "../sdk.js";
 export function registerRegistryTools(server: McpServer, cfg: McpServiceConfig): void {
   server.tool(
     "veya_public_stats",
-    "Public registry stats from the product API (verified agents / proofs)",
+    "Older public counters from the product API (GET /public/stats): verified agents and proofs, API request counts, hosted MCP tool calls. For the full progress numbers with sources use veya_progress_stats.",
     {},
     async () => {
       try {
         return toolApiResult(await apiRequest(cfg, "/public/stats"));
+      } catch (err) {
+        return toolError(err);
+      }
+    },
+  );
+
+  server.tool(
+    "veya_progress_stats",
+    "Veya's public progress numbers (GET /v1/stats): agents, wallet permissions granted/active/revoked, receipts by kind and evidence, actions allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets, API/SDK/MCP calls, plus a 30-day daily series. One network per reply. Every figure has source 'on_chain', 'read_from_chain' or 'recorded_by_veya', a network and an asOf time. Quote figures with their source and network; never present a recorded_by_veya count as on-chain, and never add testnet and mainnet together. Dev/test rows are excluded and listed under notCounted. Read-only, no key.",
+    { network: z.enum(["mainnet", "testnet"]).optional().describe("Omit for the API's own network.") },
+    async ({ network }) => {
+      try {
+        return toolApiResult(await apiRequest(cfg, `/v1/stats${network ? `?network=${network}` : ""}`));
       } catch (err) {
         return toolError(err);
       }
