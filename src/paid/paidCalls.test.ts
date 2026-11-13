@@ -5,7 +5,7 @@
  */
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadPaidConfig, type PaidConfig } from "./config.js";
@@ -182,8 +182,19 @@ test("#27/#32 payment refused before signing (guardrail / payer exhausted / pin)
   for (const err of [Object.assign(new Error("Single call would spend $0.0200, exceeds maxPerTx $0.01"), { name: "GuardrailError" }), new Error("Insufficient balance: need 0.01 USDC on solana"), new PinMismatchError("VEYA_PIN: mismatch")]) {
     const caller = new MockCaller(async () => { throw err; });
     const { guard } = setup({ caller });
-    const r = await call(guard); assert.equal(r.state, "payment_failed"); assert.equal(guard.ledger.taskView("task-1").spentAtomic, "0"); assert.equal(guard.ledger.taskView("task-1").reservedAtomic, "0");
+    const r = await call(guard); assert.equal(r.state, "payment_failed"); assert.equal(r.decision, "blocked"); assert.equal(r.payment, null); assert.ok(r.code, "refusal carries a code"); assert.equal(guard.ledger.taskView("task-1").spentAtomic, "0"); assert.equal(guard.ledger.taskView("task-1").reservedAtomic, "0");
   }
+});
+test("P4-1 caller wallet with 0 USDC -> blocked, code PAYER_INSUFFICIENT_FUNDS, payment null, never signs (found by a real local run)", async () => {
+  const { guard, caller, w } = setup();
+  const base = (guard as any).d.fetchImpl as typeof fetch;
+  (guard as any).d.fetchImpl = (async (input: any, init?: any) => {
+    if (init?.body && JSON.parse(init.body).method === "getTokenAccountsByOwner") return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: { value: [] } }));
+    return base(input, init);
+  }) as typeof fetch;
+  const r = await call(guard, { payer: { secret: new Uint8Array(64), address: PAYER } });
+  assert.equal(r.state, "payment_failed"); assert.equal(r.decision, "blocked"); assert.equal(r.code, "PAYER_INSUFFICIENT_FUNDS"); assert.equal(r.payment, null);
+  assert.equal(caller.calls, 0, "payer library never called"); assert.equal(guard.ledger.taskView("task-1").spentAtomic, "0"); void w;
 });
 test("#17 returned signature that does not match chain (wrong payee / amount / failed tx) -> never verified", async () => {
   for (const bad of [{ payTo: "11111111111111111111111111111111" }, { amount: 1n }, { fail: true }, { payer: "11111111111111111111111111111112" }]) {
@@ -326,12 +337,38 @@ test("validators use three independent Solana RPC providers (release config + lo
   const nodes = (guard.ledger.run(r.runId!)!.evidence as any).quorum.nodes as { rpc: string }[];
   assert.deepEqual(nodes.map((n) => n.rpc), cfg0.validators.rpcs.slice(0, 3), "each node read the chain through its own RPC");
 });
-test("LIVE (VEYA_PAID_LIVE_RPC=1): every validator RPC verifies a real earlier payment at finalized", { skip: process.env.VEYA_PAID_LIVE_RPC !== "1" }, async () => {
+/**
+ * LIVE payment verification against a real chain, no mocks. Default: the LOCAL Solana chain started by
+ * scripts/solana-local.sh (solana-test-validator, mainnet USDC mint cloned, throwaway keys). It makes one real
+ * USDC transfer at startup (state/solana-local/seed-payment.json); a real paid call through the full guard
+ * (stack/flows-paid.mjs) writes state/solana-local/last-paid-run.json; the newer of the two is used.
+ * Every validator RPC (three different hosts) must verify it at finalized, and a tampered amount or payee must not.
+ * VEYA_PAID_LIVE_RPC=1 instead checks a real earlier MAINNET payment through the shipped validator RPCs (read-only).
+ */
+test("LIVE: every validator RPC verifies a real earlier payment at finalized", async () => {
   const { verifySolanaPayment } = await import("./solana.js");
-  for (const rpc of cfg0.validators.rpcs) {
-    const c = await verifySolanaPayment(rpc, { signature: "4bQewAsnfZdB8Utfk8VZyMsagrNtK4ZjJfHK4ErKy4ZeS6FS7zboM3YqpzKtjvsAK7DWKaVUcEmQjvrycFPKbVgB", payer: cfg0.solana.payer, payTo: "9VaDVp1Wb78G4Wm6VuTiMrpESjrUymXefQTHcJGRSTEA", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amountAtomic: "10000" });
-    assert.equal(c.status, "verified", rpc + " " + JSON.stringify(c));
+  if (process.env.VEYA_PAID_LIVE_RPC === "1") {
+    for (const rpc of cfg0.validators.rpcs) {
+      const c = await verifySolanaPayment(rpc, { signature: "4bQewAsnfZdB8Utfk8VZyMsagrNtK4ZjJfHK4ErKy4ZeS6FS7zboM3YqpzKtjvsAK7DWKaVUcEmQjvrycFPKbVgB", payer: cfg0.solana.payer, payTo: "9VaDVp1Wb78G4Wm6VuTiMrpESjrUymXefQTHcJGRSTEA", mint: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amountAtomic: "10000" });
+      assert.equal(c.status, "verified", rpc + " " + JSON.stringify(c));
+    }
+    return;
   }
+  const dir = process.env.VEYA_SOLANA_LOCAL_STATE ?? join(process.cwd(), "..", "state", "solana-local");
+  // The newest of the two: the local validator starts from a fresh ledger (--reset), so an older paid run is gone.
+  const file = [join(dir, "last-paid-run.json"), join(dir, "seed-payment.json")].filter((f) => existsSync(f)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+  assert.ok(file, `no local payment evidence in ${dir}: start the local chain with scripts/solana-local.sh`);
+  const ev = JSON.parse(readFileSync(file!, "utf8")) as { signature: string; payer: string; payTo: string; mint: string; amountAtomic: string; rpcs: string[] };
+  assert.equal(ev.rpcs.length, 3); assert.equal(new Set(ev.rpcs.map((u) => new URL(u).hostname)).size, 3, "three different RPC hosts");
+  const pay = { signature: ev.signature, payer: ev.payer, payTo: ev.payTo, mint: ev.mint, amountAtomic: ev.amountAtomic };
+  for (const rpc of ev.rpcs) {
+    const c = await verifySolanaPayment(rpc, pay);
+    assert.equal(c.status, "verified", `${rpc} ${JSON.stringify(c)} (${file})`);
+  }
+  const wrongAmount = await verifySolanaPayment(ev.rpcs[0], { ...pay, amountAtomic: String(BigInt(ev.amountAtomic) + 1n) });
+  assert.equal(wrongAmount.status, "mismatch", "a different amount must not verify");
+  const wrongPayee = await verifySolanaPayment(ev.rpcs[1], { ...pay, payTo: ev.payer });
+  assert.notEqual(wrongPayee.status, "verified", "a different payee must not verify");
 });
 test("receipt route: served HTML + public JSON, no output content, rejects bad ids", async () => {
   const express = (await import("express")).default; const { mountPaidReceipts } = await import("./receiptRoutes.js");

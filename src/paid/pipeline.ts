@@ -346,11 +346,15 @@ export class PaidCallGuard {
     return output !== undefined ? { ...out, output } : out;
   }
   view(r: RunRecord): PaidCallResponse {
-    const e = r.evidence as any; const allowed = !!(r.decision as any)?.allow;
+    const e = r.evidence as any;
     const reason = r.history[r.history.length - 1].note;
+    // A call refused before anything was signed (no funds, payer guardrail, pin) is a refusal like any other:
+    // decision blocked, a stable code and payment: null, even though the policy gate itself allowed it.
+    const refusedBeforeSigning = r.state === "payment_failed" && !e.paymentSig && /^before signing: /.test(reason ?? "");
+    const allowed = !!(r.decision as any)?.allow && !refusedBeforeSigning;
     return {
       runId: r.runId, decision: allowed ? "allowed" : "blocked", state: r.state,
-      ...(allowed ? {} : { code: (r.decision as any)?.code ?? refusalCode(r.state, reason) }),
+      ...(allowed ? {} : { code: refusedBeforeSigning ? refusalCode(r.state, (reason ?? "").replace(/^before signing: /, "")) : (r.decision as any)?.code ?? refusalCode(r.state, reason) }),
       reason, statuses: r.statuses,
       payment: e.paymentSig ? { signature: e.paymentSig, solscan: e.solscanUrl, feeSignature: e.feeSig } : allowed ? undefined : null,
       veya: e.commitment || e.quorum
