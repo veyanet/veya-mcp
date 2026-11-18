@@ -56,7 +56,7 @@ If validators or sealed-node are down, consensus/sealed tools return a clear err
 
 `veya_writes_status` is always registered. It explains own-wallet writes. On Mainnet an empty wallet says `Your wallet has no ETH on Robinhood Chain. Add funds and try again.` On Testnet it says `You don't have testnet tokens. Please get them for the transaction.`
 
-**52 tools** (writes always listed). **55 tools** when Metered Call Guard is on (`VEYA_PAID_CALLS=1`); see [section 7](#7-metered-call-guard).
+**75 tools** (writes, the 22 wallet-permission / task / activity tools and `veya_progress_stats` always listed). **78 tools** when Metered Call Guard is on (`VEYA_PAID_CALLS=1`); see [section 7](#7-metered-call-guard).
 
 ---
 
@@ -421,6 +421,7 @@ The fleet stays private; the MCP server reaches it on the API machine.
 | Tool | Backend |
 |------|---------|
 | `veya_public_stats` | `GET /public/stats` |
+| `veya_progress_stats` | `GET /v1/stats?network=` |
 | `veya_public_list_agents` | `GET /public/agents?limit&offset` |
 | `veya_public_get_agent` | `GET /public/agents/:id` |
 | `veya_public_list_certificates` | `GET /public/certificates?limit&offset` |
@@ -435,9 +436,19 @@ Return wrapper for `/public/*` tools: `{ httpStatus, body }`.
 
 ## `veya_public_stats`
 
-**What it does.** Public counts (agents, proofs, whatever `/public/stats` returns).
+**What it does.** The older public counters from `/public/stats`: verified agents and proofs, API request counts and hosted MCP tool calls.
 
-**When to use it.** Landing-style “what is live” without a session.
+**When to use it.** Backwards compatibility. Prefer `veya_progress_stats` for anything you will quote.
+
+## `veya_progress_stats`
+
+**What it does.** Veya's public progress numbers from `GET /v1/stats`: agents, wallet permissions (granted, active, paused, revoked, revoked on chain, awaiting signature, expired), receipts (total, on chain, recorded by Veya, by kind, by action), actions allowed vs blocked with the top block reasons, approvals, payments and ETH volume under wallet permissions, unique wallets, API/SDK/MCP call windows, and a 30-day daily series.
+
+**Arguments.** Optional `network`: `mainnet` or `testnet`. Omit it for the API's own network.
+
+**What you get back.** `{ httpStatus, body }`, where `body.schema` is `veya.stats.v1`. Every figure is `{ value, source, network, asOf }`. `source` is `on_chain` (each counted item has a Robinhood Chain tx hash), `read_from_chain` or `recorded_by_veya` (Veya's database only). Dev/test rows are excluded and counted under `body.notCounted`.
+
+**Rules for agents.** Quote a number together with its source and network. Never call a `recorded_by_veya` count on-chain. Never add testnet and mainnet figures. Zero means zero. Definitions: [STATS.md](./STATS.md).
 
 ---
 
@@ -774,6 +785,7 @@ Links identity hash to execution hash on chain (`anchorPqAttestation`).
 | `veya_read_memory` | Account | API key |
 | `veya_invalidate_memory` | Account | API key |
 | `veya_public_stats` | Registry | None |
+| `veya_progress_stats` | Registry | None |
 | `veya_public_list_agents` | Registry | None |
 | `veya_public_get_agent` | Registry | None |
 | `veya_public_list_certificates` | Registry | None |
