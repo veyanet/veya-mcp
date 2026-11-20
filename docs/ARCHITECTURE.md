@@ -375,7 +375,7 @@ flowchart TB
 | Product | `apiKey` argument | Product `/auth`, `/v1`, `/api/verify` |
 | Writes | `apiKey` + user payer | SDK `EvmAnchor` from the user's wallet |
 
-**52 tools**. Own-wallet writes are always listed. **55** with Metered Call Guard on (`VEYA_PAID_CALLS=1`, [section 18](#18-metered-call-guard)).
+**75 tools**. Own-wallet writes, the wallet-permission / task / activity tools and `veya_progress_stats` are always listed. **78** with Metered Call Guard on (`VEYA_PAID_CALLS=1`, [section 18](#18-metered-call-guard)).
 
 ---
 
