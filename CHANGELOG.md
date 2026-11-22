@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased]
+
+### Added
+- 22 wallet-permission, task and activity tools (`veya_permission_*`, `veya_permissions_*`, `veya_emergency_stop`, `veya_revoke_confirm_many`, `veya_wallet_upgrade_confirm`, `veya_task_*`, `veya_tasks_*`, `veya_activity_receipts`). None accepts a private key: grants, approvals and revokes return what the user's wallet must sign or send. Spend and run send an `Idempotency-Key`. Receipts keep `evidence: "on_chain" | "recorded_by_veya"`. With them and `veya_progress_stats` (below) the server lists 75 tools, 78 with the Metered Call Guard. README section 7 adds a prompt-injection note.
+- `apiRequest` accepts extra headers (it cannot override auth or network headers).
+- `veya_progress_stats` (no key): Veya's public progress numbers from the API's new `GET /v1/stats`. These are agents, permissions, receipts by kind and evidence, allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets, call counts and a 30-day series. One network per reply. Every figure carries `source` (`on_chain` / `read_from_chain` / `recorded_by_veya`), `network` and `asOf`. The server now lists 75 tools (78 with the Metered Call Guard). `docs/STATS.md` explains each number. Test: `src/progressStats.test.ts`.
+- Requests to the product API carry `X-Veya-Client: mcp/<version>` so the API can count MCP traffic. The header carries the version only: no tool name, key or user data.
+
+### Changed
+- `veya_public_stats` description now names what `/public/stats` returns and points to `veya_progress_stats`.
+- These tools keep `chainId` inside an EIP-712 domain and inside a wallet transaction, which signing needs. All other tool output still hides chain ids.
+
 ## [1.2.13] — 2026-11-06
 
 Version alignment release: `@veyanet/mcp` and `@veyanet/sdk` both ship as 1.2.13, and the MCP pins that SDK exactly. No tool, schema or behaviour changes since 1.2.12: the server lists 52 tools, or 55 with the Metered Call Guard on.
