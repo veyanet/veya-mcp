@@ -1,4 +1,4 @@
-/** Independent Solana payment verification over RPC at `finalized`. Never trusts the returned sig alone. */
+/** Separate Solana payment verification over RPC at `finalized`. Never trusts the returned sig alone. */
 export type PaymentExpectation = { signature: string; payer: string; payTo: string; mint: string; amountAtomic: string };
 export type PaymentCheck =
   | { status: "verified"; slot: number; blockTime: number | null; payerDelta: string; payeeDelta: string; feePayer: string; rpc: string }
@@ -19,7 +19,7 @@ export async function verifySolanaPayment(rpc: string, e: PaymentExpectation, fe
   if (!/^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(e.signature)) return { status: "mismatch", reason: "signature is not base58", rpc };
   let tx: any;
   try {
-    tx = await rpcCall(rpc, "getTransaction", [e.signature, { commitment: "finalized", encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }], fetchImpl, timeoutMs);
+    tx = await rpcCall(rpc, "getTransaction", [e.signature, { commitment: "finalized", encoding: "jsonParsed", maxSupportedTransactionVersion: 1 }], fetchImpl, timeoutMs);
   } catch (err) {
     return { status: "unverifiable", reason: `RPC unavailable: ${(err as Error).message}`, rpc };
   }
