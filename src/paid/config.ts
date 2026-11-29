@@ -56,8 +56,12 @@ export function loadPaidConfig(path = paidConfigPath()): PaidConfig {
   const cfg = JSON.parse(readFileSync(path, "utf8")) as PaidConfig;
   // Deploy-time override: where the 3 validator nodes live (comma-separated base URLs).
   if (process.env.VEYA_PAID_VALIDATOR_NODES) cfg.validators.nodes = process.env.VEYA_PAID_VALIDATOR_NODES.split(",").map((s) => s.trim().replace(/\/$/, "")).filter(Boolean);
+  // Deploy-time override: one Solana RPC per validator (comma-separated), e.g. a keyed provider for the third node.
+  if (process.env.VEYA_PAID_VALIDATOR_RPCS) cfg.validators.rpcs = process.env.VEYA_PAID_VALIDATOR_RPCS.split(",").map((s) => s.trim()).filter(Boolean);
+  // Deploy-time override: the RPCs the caller side reads (balance, recent signatures, payment check).
+  if (process.env.VEYA_PAID_SOLANA_RPCS) cfg.solana.rpcs = process.env.VEYA_PAID_SOLANA_RPCS.split(",").map((s) => s.trim()).filter(Boolean);
   if (cfg.validators.threshold < 2 || cfg.validators.nodes.length < 3) throw new Error("CONFIG: need >=3 validators and threshold >=2 (set VEYA_PAID_VALIDATOR_NODES)");
-  assertIndependentRpcs(cfg);
+  assertSeparateRpcs(cfg);
   if (cfg.solana.commitment !== "finalized") throw new Error("CONFIG: Solana commitment must be finalized");
   for (const r of cfg.resources) {
     const p = cfg.providers.find((x) => x.id === r.provider);
@@ -81,7 +85,7 @@ export function payerFee(cfg: PaidConfig, r: PaidResource): { amountAtomic: bigi
 
 /** Provider = last two labels of the RPC host (publicnode.com, solana.com, ...). Each validator needs its own. */
 export const rpcProvider = (url: string) => new URL(url).hostname.split(".").slice(-2).join(".");
-export function assertIndependentRpcs(cfg: PaidConfig) {
+export function assertSeparateRpcs(cfg: PaidConfig) {
   const r = cfg.validators.rpcs;
   if (r.length < cfg.validators.nodes.length) throw new Error("CONFIG: one Solana RPC per validator required");
   const providers = r.slice(0, cfg.validators.nodes.length).map(rpcProvider);

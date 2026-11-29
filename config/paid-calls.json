@@ -148,11 +148,7 @@
   "validators": {
     "nodes": [],
     "threshold": 2,
-    "rpcs": [
-      "https://solana-rpc.publicnode.com",
-      "https://api.mainnet-beta.solana.com",
-      "https://public.rpc.solanavibestation.com"
-    ],
+    "rpcs": ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com", "https://public.rpc.solanavibestation.com"],
     "nodesNote": "Set VEYA_PAID_VALIDATOR_NODES to the three validator base URLs (comma-separated)."
   }
 }

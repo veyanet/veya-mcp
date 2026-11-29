@@ -238,6 +238,8 @@ Opt-in. Nothing below is read unless `VEYA_PAID_CALLS=1`. Guide: [PAID_CALLS.md]
 | `VEYA_API_URL` | URL | the VEYA API; checks each `apiKey` and stores runs (`/v1/paid-runs`) |
 | `VEYA_PAID_RECEIPTS_BASE_URL` | URL | unset = replies show the relative route `/receipts/paid/<runId>` |
 | `VEYA_PAID_VALIDATOR_NODES` | CSV of URLs | from the config file (required with the shipped config) |
+| `VEYA_PAID_VALIDATOR_RPCS` | CSV of URLs | from the config file. One Solana RPC per validator, each from a different provider. Use it to give the third validator a keyed RPC. |
+| `VEYA_PAID_SOLANA_RPCS` | CSV of URLs | from the config file. The Solana RPCs the caller side reads (balance, recent signatures, payment check). |
 | `VEYA_PAID_CALLS_DISABLED` | `1` = kill switch | off |
 | `VEYA_PAID_SPONSORED_KEYS` | `<apiKeyId>:<limitUsdc>[:<YYYY-MM-DD>]`, comma-separated | empty. Key ids only, never full keys. When set, the listed key ids may run calls on the server's own wallets up to their USDC limit, and the wallet-key arguments become optional in the tool schema |
 | `VEYA_PAID_SOLANA_KEY_PATH` | path to a Solana keypair file | unset. Server Solana payer, used only for the key ids in `VEYA_PAID_SPONSORED_KEYS` |

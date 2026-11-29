@@ -325,14 +325,30 @@ test("#13 real xPay guardrail (maxPerTx, allowedHosts, approval) + VEYA pin refu
   await assert.rejects(() => x3.guardrail.check({ resource: res as any, requirement: pinned as any }), /approv/i);
 });
 
-test("validators use three independent Solana RPC providers (release config + loader guard + per-node routing)", async () => {
-  const { rpcProvider, assertIndependentRpcs } = await import("./config.js");
+test("VEYA_PAID_VALIDATOR_RPCS and VEYA_PAID_SOLANA_RPCS override the shipped RPCs and still pass the provider guard", () => {
+  const keep = { v: process.env.VEYA_PAID_VALIDATOR_RPCS, s: process.env.VEYA_PAID_SOLANA_RPCS, n: process.env.VEYA_PAID_VALIDATOR_NODES };
+  try {
+    process.env.VEYA_PAID_VALIDATOR_NODES = "http://a:1,http://b:2,http://c:3";
+    process.env.VEYA_PAID_VALIDATOR_RPCS = " https://solana-rpc.publicnode.com, https://api.mainnet-beta.solana.com ,https://mainnet.helius-rpc.com/?api-key=x ";
+    process.env.VEYA_PAID_SOLANA_RPCS = "https://mainnet.helius-rpc.com/?api-key=x";
+    const c = loadPaidConfig();
+    assert.deepEqual(c.validators.rpcs, ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com", "https://mainnet.helius-rpc.com/?api-key=x"]);
+    assert.deepEqual(c.solana.rpcs, ["https://mainnet.helius-rpc.com/?api-key=x"]);
+    process.env.VEYA_PAID_VALIDATOR_RPCS = "https://a.publicnode.com,https://b.publicnode.com,https://api.mainnet-beta.solana.com";
+    assert.throws(() => loadPaidConfig(), /share an RPC provider/);
+  } finally {
+    for (const [k, v] of [["VEYA_PAID_VALIDATOR_RPCS", keep.v], ["VEYA_PAID_SOLANA_RPCS", keep.s], ["VEYA_PAID_VALIDATOR_NODES", keep.n]] as const) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
+
+test("validators use three separate Solana RPC providers (release config + loader guard + per-node routing)", async () => {
+  const { rpcProvider, assertSeparateRpcs } = await import("./config.js");
   const provs = cfg0.validators.rpcs.slice(0, 3).map(rpcProvider);
   assert.equal(new Set(provs).size, 3, provs.join(","));
   const dup = structuredClone(cfg0); dup.validators.rpcs = ["https://a.publicnode.com", "https://api.mainnet-beta.solana.com", "https://b.publicnode.com"];
-  assert.throws(() => assertIndependentRpcs(dup), /share an RPC provider/);
+  assert.throws(() => assertSeparateRpcs(dup), /share an RPC provider/);
   const short = structuredClone(cfg0); short.validators.rpcs = short.validators.rpcs.slice(0, 2);
-  assert.throws(() => assertIndependentRpcs(short), /one Solana RPC per validator/);
+  assert.throws(() => assertSeparateRpcs(short), /one Solana RPC per validator/);
   const { guard } = setup(); const r = await call(guard); assert.equal(r.state, "committed");
   const nodes = (guard.ledger.run(r.runId!)!.evidence as any).quorum.nodes as { rpc: string }[];
   assert.deepEqual(nodes.map((n) => n.rpc), cfg0.validators.rpcs.slice(0, 3), "each node read the chain through its own RPC");
