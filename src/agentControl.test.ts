@@ -10,6 +10,8 @@ import { createHttpApp } from "./http.js";
 const KEY = "veya_dev_abc_secret";
 const G = "3f1c2a7e-1111-4222-8333-944455556666";
 const T = "86a43732-972d-484a-94ee-b38a4a0034c7";
+const REQ7715 = { chainId: "0x1237", from: "0x" + "ee".repeat(20), to: "0x" + "dd".repeat(20), permission: { type: "native-token-periodic", data: { periodAmount: "0xb5e620f48000", periodDuration: 86400, startTime: 1 }, isAdjustmentAllowed: false }, rules: [] };
+const ATX = { from: "0x" + "ee".repeat(20), to: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168", data: "0x095ea7b3", value: "0x0", chainId: 4663 };
 const TD = { domain: { name: "DelegationManager", version: "1", chainId: 46630, verifyingContract: "0xdb9B1e94B5b69Df7e401DDbedE43491141047dB3" }, types: { Delegation: [] }, primaryType: "Delegation", message: {} };
 
 describe("agent control tools (permissions, tasks, activity)", () => {
@@ -24,7 +26,11 @@ describe("agent control tools (permissions, tasks, activity)", () => {
       res.setHeader("content-type", "application/json");
       const k = `${req.method} ${req.url}`;
       const ok = (b: unknown) => res.end(JSON.stringify(b));
-      if (k === "POST /v1/permissions/grants") return ok({ grant: { id: G, status: "requested", chainId: 46630 }, typedData: TD, receiptId: "r1" });
+      if (k === "POST /v1/permissions/grants") { res.statusCode = 410; return ok({ error: "off", code: "LEGACY_GRANT_OFF" }); }
+      if (k === "POST /v1/permissions/erc7715/prepare") return ok({ grant: { id: G, status: "requested", chainId: 4663 }, method: "wallet_requestExecutionPermissions", params: [REQ7715], enforcement: { dailyLimit: "onchain" }, receiptId: "r1" });
+      if (k === `POST /v1/permissions/grants/${G}/erc7715`) return ok({ grant: { id: G, status: "active" }, replay: false });
+      if (k === "POST /v1/permissions/allowance") return ok({ grant: { id: G, status: "requested", chainId: 4663 }, token: { address: ATX.to, symbol: "USDG", decimals: 6 }, tx: ATX, tradeoffs: [], receiptId: "r5" });
+      if (k === `POST /v1/permissions/grants/${G}/allowance/confirm`) return ok({ grant: { id: G, status: "active" }, replay: false });
       if (k === `POST /v1/permissions/grants/${G}/spend`) { res.statusCode = 402; return ok({ error: "Over the limit for this period", code: "OVER_CAP", receiptId: "r2" }); }
       if (k === "POST /v1/permissions/emergency-stop") return ok({ scope: "all_agents", paused: [G], declinedTasks: 0, txKind: "batch", tx: { to: "0x" + "aa".repeat(20), data: "0x12", value: "0", chainId: 46630 }, perPermission: [], receiptId: "r3", note: "" });
       if (k === `POST /v1/tasks/${T}/run`) return ok({ quote: { id: T, status: "settled" }, result: null, replay: false });
@@ -59,7 +65,7 @@ describe("agent control tools (permissions, tasks, activity)", () => {
     const c = await client();
     const tools = (await c.listTools()).tools;
     await c.close();
-    const names = ["veya_permissions_config", "veya_permissions_account", "veya_wallet_upgrade_confirm", "veya_permissions_list", "veya_permission_get", "veya_permission_request", "veya_permission_submit_signature", "veya_permission_spend", "veya_permission_pause", "veya_permission_resume", "veya_permission_revoke", "veya_permission_confirm_revoke", "veya_emergency_stop", "veya_revoke_confirm_many", "veya_tasks_config", "veya_tasks_list", "veya_task_quote", "veya_task_get", "veya_task_approve", "veya_task_run", "veya_task_cancel", "veya_activity_receipts"];
+    const names = ["veya_permissions_config", "veya_permissions_account", "veya_wallet_upgrade_confirm", "veya_permissions_list", "veya_permission_get", "veya_permission_request", "veya_permission_confirm", "veya_permission_spend", "veya_permission_pause", "veya_permission_resume", "veya_permission_revoke", "veya_permission_confirm_revoke", "veya_emergency_stop", "veya_revoke_confirm_many", "veya_tasks_config", "veya_tasks_list", "veya_task_quote", "veya_task_get", "veya_task_approve", "veya_task_run", "veya_task_cancel", "veya_activity_receipts"];
     for (const n of names) {
       const t = tools.find((x) => x.name === n);
       assert.ok(t, `${n} listed`);
@@ -71,14 +77,42 @@ describe("agent control tools (permissions, tasks, activity)", () => {
     }
   });
 
-  it("permission request returns typed data for the user's wallet and sends the key as auth", async () => {
+  it("permission request (metamask) returns the wallet_requestExecutionPermissions request with its chainId and never hits the legacy 410 route", async () => {
     seen.length = 0;
     const r = await callTool("veya_permission_request", { apiKey: KEY, agentId: "bot", periodAmountWei: "200000000000000", periodSec: 86400, targets: ["0x" + "cf".repeat(20)], expiresAt: 2_000_000_000, maxUses: 3 });
     assert.equal(r.isError, false);
-    assert.deepEqual((r.json.body as { typedData: unknown }).typedData, TD, "EIP-712 domain keeps chainId");
-    assert.equal("chainId" in (r.json.body as { grant: object }).grant, false, "chain ids stay hidden elsewhere");
+    const body = r.json.body as { method: string; params: unknown[]; grant: object };
+    assert.equal(body.method, "wallet_requestExecutionPermissions");
+    assert.deepEqual(body.params, [REQ7715], "the wallet request keeps chainId");
+    assert.equal("chainId" in body.grant, false, "chain ids stay hidden elsewhere");
     assert.equal(seen[0].auth, `Bearer ${KEY}`);
+    assert.equal(seen[0].path, "/v1/permissions/erc7715/prepare");
     assert.deepEqual(seen[0].body, { agentId: "bot", asset: "native", periodAmount: "200000000000000", periodSec: 86400, targets: ["0x" + "cf".repeat(20)], expiresAt: 2_000_000_000, maxUses: 3 });
+    seen.length = 0;
+    const c = await callTool("veya_permission_confirm", { apiKey: KEY, grantId: G, response: [{ context: "0x1234567890ab", chainId: "0x1237" }] });
+    assert.equal(c.isError, false);
+    assert.equal(seen[0].path, `/v1/permissions/grants/${G}/erc7715`);
+    assert.deepEqual(seen[0].body, { response: [{ context: "0x1234567890ab", chainId: "0x1237" }] });
+  });
+
+  it("permission request (allowance) returns one approve tx and confirm reads it by txHash", async () => {
+    seen.length = 0;
+    const missing = await callTool("veya_permission_request", { apiKey: KEY, mode: "allowance", agentId: "bot", periodAmountWei: "1000000", targets: ["0x" + "cf".repeat(20)], expiresAt: 2_000_000_000 });
+    assert.equal(missing.isError, true, "totalCap is required");
+    assert.equal(seen.length, 0, "nothing sent without totalCap");
+    const r = await callTool("veya_permission_request", { apiKey: KEY, mode: "allowance", agentId: "bot", periodAmountWei: "1000000", totalCap: "5000000", targets: ["0x" + "cf".repeat(20)], expiresAt: 2_000_000_000 });
+    assert.equal(r.isError, false);
+    assert.equal((r.json.body as { tx: { chainId: number } }).tx.chainId, 4663, "the wallet needs the tx chainId");
+    assert.equal(seen[0].path, "/v1/permissions/allowance");
+    assert.deepEqual(seen[0].body, { agentId: "bot", dailyAmount: "1000000", totalCap: "5000000", targets: ["0x" + "cf".repeat(20)], expiresAt: 2_000_000_000 });
+    seen.length = 0;
+    const tx = "0x" + "ab".repeat(32);
+    const c = await callTool("veya_permission_confirm", { apiKey: KEY, grantId: G, txHash: tx });
+    assert.equal(c.isError, false);
+    assert.equal(seen[0].path, `/v1/permissions/grants/${G}/allowance/confirm`);
+    assert.deepEqual(seen[0].body, { txHash: tx });
+    const both = await callTool("veya_permission_confirm", { apiKey: KEY, grantId: G, txHash: tx, response: { context: "0x12" } });
+    assert.equal(both.isError, true);
   });
 
   it("spend sends an Idempotency-Key and surfaces the refusal receipt", async () => {
