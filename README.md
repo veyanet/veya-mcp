@@ -418,7 +418,7 @@ Give an agent a small spending permission from **your own wallet**. You set the 
 |------|------|-------------------|
 | Check setup | `veya_permissions_config`, `veya_permissions_account` | nobody (read-only) |
 | Record the smart-account upgrade your wallet sent | `veya_wallet_upgrade_confirm` | your wallet sent it |
-| Give a permission | `veya_permission_request`, then `veya_permission_submit_signature` | your wallet signs the EIP-712 typed data |
+| Give a permission | `veya_permission_request`, then `veya_permission_confirm` | your wallet approves the MetaMask permission request, or sends one capped token approve |
 | Pay an allowed payee | `veya_permission_spend` (`idempotencyKey`) | Veya's spending key, within the on-chain limits |
 | Pause / resume (Veya-side, reversible, not on chain) | `veya_permission_pause`, `veya_permission_resume` | nobody |
 | Revoke for everyone | `veya_permission_revoke`, then `veya_permission_confirm_revoke` | your wallet sends the returned transaction |

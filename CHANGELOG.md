@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- `veya_permission_request` now prepares a MetaMask Advanced Permission (default) or, with `mode: "allowance"` and `totalCap`, one capped token approve transaction. The typed-signature submit step is replaced by `veya_permission_confirm` (`response` from the wallet, or the approve `txHash`). The old typed-sign routes answer `410 LEGACY_GRANT_OFF` on the hosted API. Tool count unchanged (75, 78 with the Metered Call Guard).
+
 ### Added
 - 22 wallet-permission, task and activity tools (`veya_permission_*`, `veya_permissions_*`, `veya_emergency_stop`, `veya_revoke_confirm_many`, `veya_wallet_upgrade_confirm`, `veya_task_*`, `veya_tasks_*`, `veya_activity_receipts`). None accepts a private key: grants, approvals and revokes return what the user's wallet must sign or send. Spend and run send an `Idempotency-Key`. Receipts keep `evidence: "on_chain" | "recorded_by_veya"`. With them and `veya_progress_stats` (below) the server lists 75 tools, 78 with the Metered Call Guard. README section 7 adds a prompt-injection note.
 - `apiRequest` accepts extra headers (it cannot override auth or network headers).
