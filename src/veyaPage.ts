@@ -149,7 +149,7 @@ ${opts.body}
 <footer><div class="in"><a class="mark" href="${SITE}" aria-label="VEYA"><img src="${opts.logoLightSrc}" alt="VEYA"/></a>
 <div class="fl"><a href="${SITE}/architecture">Architecture</a><a href="${SITE}/sdk">SDK</a><a href="${SITE}/mcp">MCP</a><a href="${SITE}/security">Security</a><a href="${SITE}/docs">Docs</a><a href="${SITE}/proof">Proof</a></div>
 <div class="fl"><a href="https://github.com/veyanet">GitHub</a><a href="https://x.com/withveya">X</a></div></div>
-<p>&copy; 2026 VEYA. All rights reserved. Independent project, not affiliated with Robinhood.</p></footer>
+<p>&copy; 2026 VEYA. All rights reserved. VEYA is not affiliated with Robinhood.</p></footer>
 <script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function(){var t=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=t},1600)})});</script>
 </body></html>`;
 }
