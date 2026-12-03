@@ -1,4 +1,4 @@
-# Authentication & Writes — `@veyanet/mcp`
+# Authentication & Writes - `@veyanet/mcp`
 
 How this server decides who may **read**, who may use the **product API**, and who pays **gas** on `Veya.sol`.
 
@@ -26,7 +26,7 @@ People mix these up. They are not interchangeable.
 
 | Secret | Who issues it | Where it is sent | What it unlocks |
 |--------|---------------|------------------|-----------------|
-| Nothing | — | — | Describe, ping, hash, verify tx, PQ crypto, public registry, API health |
+| Nothing | - | - | Describe, ping, hash, verify tx, PQ crypto, public registry, API health |
 | Product API key (`veya_dev_…` / `veya_live_…`) | Product site, after wallet login | Tool argument `apiKey` → MCP → `X-Api-Key` toward `api.veyanet.tech` | Rooms, proofs list, Build on the product API |
 | Your wallet private key | You | Tool argument `payerPrivateKey` or env `VEYA_PAYER_PRIVATE_KEY` | On-chain writes. `msg.sender` is **your** address |
 | Your Solana wallet secret key | You | Tool argument `solanaPrivateKey` on `veya_paid_call` | Metered Call Guard: pays one approved x402 call in USDC on Solana from **your** wallet |

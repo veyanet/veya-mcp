@@ -1,4 +1,4 @@
-# Documentation Hub — `@veyanet/mcp`
+# Documentation Hub - `@veyanet/mcp`
 
 This folder is the documentation set for `@veyanet/mcp`. The default profile is **Mainnet**. **Testnet** is `ROBINHOOD_NETWORK=testnet`. Pins are in [NETWORK_PIN.md](./NETWORK_PIN.md).
 

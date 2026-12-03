@@ -1,4 +1,4 @@
-# Tools Reference — `@veyanet/mcp`
+# Tools Reference - `@veyanet/mcp`
 
 This is the full catalog of tools the MCP server can offer an agent (Claude, Cursor, or any MCP client). Every description below is taken from the real handlers in `src/tools/*.ts`. Nothing here is a wishlist.
 
@@ -178,7 +178,7 @@ With `anchor` true, the call also needs `apiKey`, `environmentId` for an environ
 | `environmentId` | string | yes when `anchor` is true |
 | `payerPrivateKey` | string | yes when `anchor` is true |
 
-**What you get back.** On a completed call, the proof JSON from `@veyanet/sdk`: `ok`, `mode` (`digest`, `verified`, `anchored`, or `refused`), `inputKind` (`text`, `json`, or `tx`), `digestHex`, `anchored`, `network`, `contractAddress`, `txHash`, `explorerUrl`, `event`, `blockNumber`, `refusal`. A refusal sets MCP `isError`. A receipt with no VEYA log and a receipt that called a different contract both return that full object. The second one sets `refusal` to `transaction did not target Veya.sol — not a VEYA proof`. Passing zero or two of `text` / `json` / `txHash`, or a `json` string that is not JSON, returns `isError` with `{ "ok": false, "mode": "refused", "anchored": false, "refusal" }`.
+**What you get back.** On a completed call, the proof JSON from `@veyanet/sdk`: `ok`, `mode` (`digest`, `verified`, `anchored`, or `refused`), `inputKind` (`text`, `json`, or `tx`), `digestHex`, `anchored`, `network`, `contractAddress`, `txHash`, `explorerUrl`, `event`, `blockNumber`, `refusal`. A refusal sets MCP `isError`. A receipt with no VEYA log and a receipt that called a different contract both return that full object. The second one sets `refusal` to `transaction did not target Veya.sol - not a VEYA proof`. Passing zero or two of `text` / `json` / `txHash`, or a `json` string that is not JSON, returns `isError` with `{ "ok": false, "mode": "refused", "anchored": false, "refusal" }`.
 
 ---
 
@@ -249,7 +249,7 @@ If the sealed node answers, the result carries the sealed fingerprint, `runtime`
 
 **Arguments.** None.
 
-**What you get back.** `{ httpStatus, body }` — body includes `status`, `notices`, `validators.reachable`, `sealed.reachable` and the `robinhood.anchor` readiness block.
+**What you get back.** `{ httpStatus, body }` - body includes `status`, `notices`, `validators.reachable`, `sealed.reachable` and the `robinhood.anchor` readiness block.
 
 ---
 
@@ -513,7 +513,7 @@ Return wrapper for `/public/*` tools: `{ httpStatus, body }`.
 
 These tools call `https://api.veyanet.tech` (or `VEYA_API_URL`). Return wrapper: `{ httpStatus, body }`.
 
-**Auth: Key** — pass `apiKey` (`veya_dev_…` / `veya_live_…`) unless noted. Guest JWT may list only.
+**Auth: Key** - pass `apiKey` (`veya_dev_…` / `veya_live_…`) unless noted. Guest JWT may list only.
 
 | Tool | HTTP |
 |------|------|
@@ -541,7 +541,7 @@ These tools call `https://api.veyanet.tech` (or `VEYA_API_URL`). Return wrapper:
 | List showcase / Use rooms | Yes | Yes |
 | Create environment (API row) | Refused by MCP | Yes (no gas) |
 | Deploy agent / protected / Boundnet | Refused / 403 | Yes |
-| On-chain stamp | Refused | Yes — **your** wallet pays |
+| On-chain stamp | Refused | Yes - **your** wallet pays |
 
 ---
 
@@ -559,7 +559,7 @@ These tools call `https://api.veyanet.tech` (or `VEYA_API_URL`). Return wrapper:
 
 ## `veya_account`
 
-**What it does.** `GET /v1/account` — wallet bound to this API key.
+**What it does.** `GET /v1/account` - wallet bound to this API key.
 
 **Arguments.** `apiKey`.
 
@@ -594,7 +594,7 @@ Actions are runs, executions and coordination / Boundnet / Veilnet invokes. Rece
 
 ## `veya_create_environment`
 
-**What it does.** `POST /v1/environments` — **Build** API row. Does **not** spend gas. Register on chain with `veya_register_environment`. Names that start with test, demo, tmp, sandbox, or e2e are refused. Use a real workspace name of at least 6 characters, or a name that starts with VEYA.
+**What it does.** `POST /v1/environments` - **Build** API row. Does **not** spend gas. Register on chain with `veya_register_environment`. Names that start with test, demo, tmp, sandbox, or e2e are refused. Use a real workspace name of at least 6 characters, or a name that starts with VEYA.
 
 **Arguments.** `apiKey` (or `sessionToken`), `name`, optional `type` (`research` \| `governance` \| `treasury` \| `contributor` \| `protocol` \| `desci`). Omitted `type` is stored as `research`. Creating a workspace sends no transaction.
 
@@ -620,7 +620,7 @@ Actions are runs, executions and coordination / Boundnet / Veilnet invokes. Rece
 
 ## `veya_run_protected_execution`
 
-**What it does.** `POST .../executions/protected` on the API — sealed path as the **hosted product** runs it (AES-256-GCM on the API’s sealed-node). **Build.** Product `apiKey` required.
+**What it does.** `POST .../executions/protected` on the API - sealed path as the **hosted product** runs it (AES-256-GCM on the API’s sealed-node). **Build.** Product `apiKey` required.
 
 **Arguments.** `apiKey` (or `sessionToken`), `environmentId`, `agentId`, `eventType`, `payload`, optional `disclose` / `seal` field name lists (sent to the API as `discloseFields` / `sealFields`).
 
@@ -628,7 +628,7 @@ Actions are runs, executions and coordination / Boundnet / Veilnet invokes. Rece
 
 ## `veya_boundnet_invoke`
 
-**What it does.** `POST .../boundnet/invoke` — agent may call `toolName` only if policy allows.
+**What it does.** `POST .../boundnet/invoke` - agent may call `toolName` only if policy allows.
 
 **Arguments.** `apiKey` (or `sessionToken`), `environmentId`, `agentId`, `toolName`, optional `arguments` object.
 
@@ -654,7 +654,7 @@ Empty wallet: Mainnet: `Your wallet has no ETH on Robinhood Chain. Add funds and
 
 **Arguments.** `signature` (tx hash string).
 
-**What you get back.** `{ valid: true|false, ... }` — failures are visible, not hidden.
+**What you get back.** `{ valid: true|false, ... }` - failures are visible, not hidden.
 
 ---
 
@@ -1082,10 +1082,10 @@ Links identity hash to execution hash on chain (`anchorPqAttestation`).
 
 ## Related
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — pictures of how tools sit in the system  
-- [AUTHENTICATION.md](./AUTHENTICATION.md) — product key vs your wallet  
-- [SDK_BRIDGE.md](./SDK_BRIDGE.md) — what is SDK vs API
-- [NETWORK_PIN.md](./NETWORK_PIN.md) — chain constants  
-- [QUICKSTART.md](./QUICKSTART.md) — first five minutes  
-- [PAID_CALLS.md](./PAID_CALLS.md) — Metered Call Guard (metered calls from your own wallet)
-- [TRANSPORT.md](./TRANSPORT.md) — tool policy is saved on the account
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - pictures of how tools sit in the system  
+- [AUTHENTICATION.md](./AUTHENTICATION.md) - product key vs your wallet  
+- [SDK_BRIDGE.md](./SDK_BRIDGE.md) - what is SDK vs API
+- [NETWORK_PIN.md](./NETWORK_PIN.md) - chain constants  
+- [QUICKSTART.md](./QUICKSTART.md) - first five minutes  
+- [PAID_CALLS.md](./PAID_CALLS.md) - Metered Call Guard (metered calls from your own wallet)
+- [TRANSPORT.md](./TRANSPORT.md) - tool policy is saved on the account

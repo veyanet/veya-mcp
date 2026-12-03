@@ -1,4 +1,4 @@
-# Deployment Guide — `@veyanet/mcp`
+# Deployment Guide - `@veyanet/mcp`
 
 How to run the MCP Node process behind TLS so agents can paste a public HTTPS URL.
 
@@ -156,7 +156,7 @@ Requirements:
 1. TLS 1.2+ for `mcp.veyanet.tech`
 2. Forward `POST /mcp`, `GET /`, `GET /health` (and `/mcp/session` if you use it)
 3. Forward header `Authorization` (needed only if writes are on)
-4. Do not buffer SSE to death — Streamable HTTP may use `text/event-stream`. Disable proxy buffering for `/mcp` if clients hang.
+4. Do not buffer SSE to death - Streamable HTTP may use `text/event-stream`. Disable proxy buffering for `/mcp` if clients hang.
 5. Reasonable body size ≥ 1 MB (Express cap is 1 MB anyway)
 
 Sketch (nginx concepts, not a copy-paste production file):

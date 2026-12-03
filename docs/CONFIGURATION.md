@@ -1,4 +1,4 @@
-# Configuration Reference — `@veyanet/mcp`
+# Configuration Reference - `@veyanet/mcp`
 
 How the Node process learns chain pins, API URL, fleet URLs, and write keys.
 
@@ -40,7 +40,7 @@ Node **20+** (`package.json` `engines`).
 
 ## 2. Resolution order
 
-1. `process.env` (including values loaded by your process manager; this package’s CLI does **not** auto-load `.env` — put env in the systemd/docker unit or export them).
+1. `process.env` (including values loaded by your process manager; this package’s CLI does **not** auto-load `.env` - put env in the systemd/docker unit or export them).
 2. Hard-coded **Mainnet** defaults in `loadConfig()`. `ROBINHOOD_NETWORK=testnet` selects Testnet.
 
 There is no remote config service. There is no fetch of an IDL.
@@ -199,7 +199,7 @@ See [TRANSPORT.md](./TRANSPORT.md). `credentials: true` with an allowlist. MCP n
 | Empty `VEYA_PAYER_PRIVATE_KEY` and no tool arg | `payerPrivateKey required` |
 | Unfunded payer | Mainnet: `Your wallet has no ETH on Robinhood Chain. Add funds and try again.` Testnet: `You don't have testnet tokens. Please get them for the transaction.` |
 | Documenting loopback as the product path | Users cannot reach your private network |
-| Pointing fleet at empty loopback on a host without validators | Consensus/sealed fail — expected |
+| Pointing fleet at empty loopback on a host without validators | Consensus/sealed fail - expected |
 | Using guest JWT as `apiKey` on a write | MCP refuses; mint a product key |
 
 Health `publicMcpUrl` follows env. Landing HTML uses `CANONICAL_PUBLIC_MCP_URL`. Keep them aligned: `PUBLIC_MCP_URL=https://mcp.veyanet.tech/mcp`.

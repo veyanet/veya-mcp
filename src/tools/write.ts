@@ -189,7 +189,7 @@ export function registerWriteTools(server: McpServer, cfg: McpServiceConfig): vo
           consoleSynced: environmentId ? !confirmFailed : undefined,
           confirmed,
           warning: confirmFailed
-            ? "On-chain register succeeded; product console confirm failed after retries. Do not retry this write — check the explorer from field."
+            ? "On-chain register succeeded; product console confirm failed after retries. Do not retry this write - check the explorer from field."
             : undefined,
         });
       } catch (err) {

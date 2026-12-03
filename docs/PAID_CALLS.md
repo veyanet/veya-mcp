@@ -1,4 +1,4 @@
-# Metered Call Guard — `@veyanet/mcp`
+# Metered Call Guard - `@veyanet/mcp`
 
 Metered Call Guard lets an agent call a metered x402 resource through one guarded VEYA tool. VEYA checks the call against a fixed policy **before** anything is signed, pays exactly the quote it approved, checks the payment on Solana at `finalized`, has three validators sign the evidence (2 of 3 must agree), and anchors a commitment on Robinhood Chain. Every run gets a receipt with proof links.
 
@@ -12,7 +12,7 @@ Before anything is signed VEYA checks the API key, that both keys parse, the pol
 
 The feature is enabled per server with `VEYA_PAID_CALLS=1`. When it is not `1`, the three tools and the receipt route do not exist and the server behaves exactly as described in [TOOLS.md](./TOOLS.md). Check `/health` or `veya_describe` (`paidCallGuard.enabled`) to see whether a server has it on.
 
-**[Tools](./TOOLS.md#7-metered-call-guard)** • **[Architecture](./ARCHITECTURE.md#18-metered-call-guard)** • **[Configuration](./CONFIGURATION.md#11-metered-call-guard)** • **[Verification](./VERIFICATION.md#9-procedure-e--metered-call-guard-runs)**
+**[Tools](./TOOLS.md#7-metered-call-guard)** • **[Architecture](./ARCHITECTURE.md#18-metered-call-guard)** • **[Configuration](./CONFIGURATION.md#11-metered-call-guard)** • **[Verification](./VERIFICATION.md#9-procedure-e---metered-call-guard-runs)**
 
 ---
 

@@ -62,7 +62,7 @@ async function record(
   }
   const step: Step = { id, lane, name, expect, status, detail, ms: Date.now() - started };
   steps.push(step);
-  console.log(`[${status.toUpperCase()}] ${id} ${name} — ${detail}`);
+  console.log(`[${status.toUpperCase()}] ${id} ${name} - ${detail}`);
   return step;
 }
 

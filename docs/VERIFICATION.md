@@ -1,4 +1,4 @@
-# Verification Guide — `@veyanet/mcp`
+# Verification Guide - `@veyanet/mcp`
 
 How a public user or auditor proves this MCP talks to the selected Robinhood Chain profile. This tree defaults to **Mainnet**. **Testnet** is optional: `ROBINHOOD_NETWORK=testnet`.
 
@@ -11,14 +11,14 @@ You need a browser, `curl`, an MCP client (or this repo’s smoke script if you 
 ## Table of contents
 
 1. [What you are proving](#1-what-you-are-proving)
-2. [Procedure A — public reads (no keys)](#2-procedure-a--public-reads-no-keys)
-3. [Procedure B — product API service info](#3-procedure-b--product-api-service-info)
-4. [Procedure C — standalone SDK check](#4-procedure-c--standalone-sdk-check)
-5. [Procedure D — own-wallet writes](#5-procedure-d--own-wallet-writes)
+2. [Procedure A - public reads (no keys)](#2-procedure-a---public-reads-no-keys)
+3. [Procedure B - product API service info](#3-procedure-b---product-api-service-info)
+4. [Procedure C - standalone SDK check](#4-procedure-c---standalone-sdk-check)
+5. [Procedure D - own-wallet writes](#5-procedure-d---own-wallet-writes)
 6. [Repo scripts](#6-repo-scripts)
 7. [Evidence pack](#7-evidence-pack)
 8. [Pass / fail table](#8-pass--fail-table)
-9. [Procedure E — Metered Call Guard runs](#9-procedure-e--metered-call-guard-runs)
+9. [Procedure E - Metered Call Guard runs](#9-procedure-e---metered-call-guard-runs)
 
 ---
 
@@ -34,7 +34,7 @@ A pass means those facts match the live host. Product API /health shows ok or de
 
 ---
 
-## 2. Procedure A — public reads (no keys)
+## 2. Procedure A - public reads (no keys)
 
 ### A1. MCP health
 
@@ -88,11 +88,11 @@ Call `veya_verify_commitment_onchain` with the same hash (or `veya_commitment_ex
 
 ---
 
-## 3. Procedure B — product API service info
+## 3. Procedure B - product API service info
 
 Call `veya_api_health` (or `curl -s https://api.veyanet.tech/health`).
 
-Read `status`. If `degraded`, read `validators.reachable` / `sealed.reachable`. MCP describe/ping can still pass. Do **not** fail the MCP host solely because fleet is down — fail fleet-dependent tools instead.
+Read `status`. If `degraded`, read `validators.reachable` / `sealed.reachable`. MCP describe/ping can still pass. Do **not** fail the MCP host solely because fleet is down - fail fleet-dependent tools instead.
 
 Optional: `veya_public_stats` should return JSON from `/public/stats`, and `veya_progress_stats` JSON from `/v1/stats` with `schema: "veya.stats.v1"` (HTTP status in the wrapper).
 
@@ -100,7 +100,7 @@ Optional guest path: `veya_guest_login` then `veya_list_proofs`. Build tools as 
 
 ---
 
-## 4. Procedure C — standalone SDK check
+## 4. Procedure C - standalone SDK check
 
 MCP and SDK must agree on pins. From any machine:
 
@@ -114,11 +114,11 @@ If the SDK profile (network, contract) and MCP health disagree, MCP env is wrong
 
 ---
 
-## 5. Procedure D — own-wallet writes
+## 5. Procedure D - own-wallet writes
 
 1. Confirm write tools exist (`tools/list` includes `veya_store_commitment`).
-2. Call `veya_writes_status` — own-wallet writes, not hosted signer.
-3. Call a write **without** `apiKey` — `{ "error": "apiKey required" }`.
+2. Call `veya_writes_status` - own-wallet writes, not hosted signer.
+3. Call a write **without** `apiKey` - `{ "error": "apiKey required" }`.
 4. Call a write with a random unfunded `payerPrivateKey` after a valid `apiKey` (or expect API-key reject first). Empty wallet must return: `You don't have testnet tokens. Please get them for the transaction.`
 5. With a real product key **and** that same funded wallet, call `veya_store_commitment` or `veya_anchor_proof`. Result `from` must be the user address.
 6. Call `veya_verify_transaction` on the returned `txHash`.
@@ -155,7 +155,7 @@ Keep these artifacts for diligence:
 | Explorer tx link | Tool `explorer` field or pin above |
 | SDK verify output | `npm install @veyanet/sdk` |
 | Package version | health `version` vs npm `@veyanet/mcp` |
-| API `/health` | May be degraded — include as-is |
+| API `/health` | May be degraded - include as-is |
 
 ---
 
@@ -175,7 +175,7 @@ Related: [AUTHENTICATION.md](./AUTHENTICATION.md) for product keys and own-walle
 
 ---
 
-## 9. Procedure E — Metered Call Guard runs
+## 9. Procedure E - Metered Call Guard runs
 
 Only for hosts with `VEYA_PAID_CALLS=1`. See [PAID_CALLS.md](./PAID_CALLS.md).
 

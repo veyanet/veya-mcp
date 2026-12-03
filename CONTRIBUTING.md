@@ -1,8 +1,8 @@
-# Contributing — `@veyanet/mcp`
+# Contributing - `@veyanet/mcp`
 
 How to change this repo without breaking accuracy, public paths, or the write gate.
 
-Security reports go to **security@veyanet.tech** — see [SECURITY.md](./SECURITY.md). Do not open public issues for key leaks or auth bypasses.
+Security reports go to **security@veyanet.tech** - see [SECURITY.md](./SECURITY.md). Do not open public issues for key leaks or auth bypasses.
 
 ---
 
@@ -122,7 +122,7 @@ Style:
 - Charts (mermaid) where they explain trust or request flow.
 - Document only what the code does.
 - Public docs use public URLs and npm package names.
-- [CHANGELOG.md](./CHANGELOG.md) is version history — keep release notes there.
+- [CHANGELOG.md](./CHANGELOG.md) is version history - keep release notes there.
 
 Depth bar: the SDK architecture doc. MCP docs should explain **this** package that clearly.
 

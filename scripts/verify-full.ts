@@ -87,7 +87,7 @@ async function callTool(port: number, id: number, name: string, args: Record<str
 
 function log(label: string, ok: boolean, detail?: string) {
   const mark = ok ? "PASS" : "FAIL";
-  console.log(`[${mark}] ${label}${detail ? ` — ${detail}` : ""}`);
+  console.log(`[${mark}] ${label}${detail ? ` - ${detail}` : ""}`);
 }
 
 async function main() {

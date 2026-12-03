@@ -57,7 +57,7 @@ async function callTool(port: number, id: number, name: string, args: Record<str
 }
 
 function log(ok: boolean, label: string, detail?: string) {
-  console.log(`[${ok ? "PASS" : "FAIL"}] ${label}${detail ? ` — ${detail}` : ""}`);
+  console.log(`[${ok ? "PASS" : "FAIL"}] ${label}${detail ? ` - ${detail}` : ""}`);
 }
 
 async function apiJson(

@@ -21,8 +21,8 @@ function footer(r: RunRecord): string {
 export function renderReceiptHtml(r: RunRecord): string {
   const e = r.evidence as Record<string, any>;
   const short = (v?: string) => (v && v.length > 24 ? `${v.slice(0, 10)}…${v.slice(-8)}` : v);
-  const link = (href?: string, label?: string) => (href ? `<a href="${esc(href)}" title="${esc(label)}" rel="noopener">${esc(short(label ?? href))}</a>` : "—");
-  const val = (v?: string) => (v ? `<code>${esc(v)}</code>` : "—");
+  const link = (href?: string, label?: string) => (href ? `<a href="${esc(href)}" title="${esc(label)}" rel="noopener">${esc(short(label ?? href))}</a>` : "-");
+  const val = (v?: string) => (v ? `<code>${esc(v)}</code>` : "-");
   const html = `<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="/assets/veya-logo-light.png"><title>VEYA receipt ${esc(r.runId)}</title>
 <style>body{font-family:Inter,system-ui,sans-serif;background:#f7f8fc;color:#0f172a;margin:0}main{max-width:760px;margin:40px auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:32px}
 h1{font-size:22px;margin:0 0 4px}.sub{color:#64748b;margin-bottom:24px}table{width:100%;border-collapse:collapse}td{padding:8px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top;font-size:14px}td:first-child{color:#64748b;width:38%}
@@ -38,9 +38,9 @@ code{font-size:12px;word-break:break-all}.ok{color:#047857;font-weight:600}.no{c
 <tr><td>Payment verified (Solana, finalized)</td><td>${yes(r.statuses.paymentVerified)}</td></tr>
 <tr><td>VEYA record anchored</td><td>${yes(r.statuses.veyaRecordAnchored)}</td></tr>
 <tr><td>Payment</td><td>${link(e.solscanUrl, e.paymentSig)}</td></tr>
-<tr><td>Payer path</td><td>${esc(e.payer ?? "—")}</td></tr>
+<tr><td>Payer path</td><td>${esc(e.payer ?? "-")}</td></tr>
 <tr><td>Payer path settlement</td><td>${link(e.feeSolscanUrl, e.feeSig)}</td></tr>
-<tr><td>Validators</td><td>${esc(e.quorum ? `${e.quorum.agreed} of ${e.quorum.nodes.length} agreed (need ${e.quorum.threshold})` : "—")}</td></tr>
+<tr><td>Validators</td><td>${esc(e.quorum ? `${e.quorum.agreed} of ${e.quorum.nodes.length} agreed (need ${e.quorum.threshold})` : "-")}</td></tr>
 <tr><td>Result hash (BLAKE3)</td><td>${val(e.resultHash)}</td></tr>
 <tr><td>Commitment</td><td>${val(e.commitment)}</td></tr>
 <tr><td>VEYA record</td><td>${link(e.blockscoutUrl, e.veyaTx)}</td></tr>

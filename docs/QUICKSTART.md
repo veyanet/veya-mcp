@@ -1,4 +1,4 @@
-# Quickstart Guide — `@veyanet/mcp`
+# Quickstart Guide - `@veyanet/mcp`
 
 From zero to a verified chain ping using **public** VEYA surfaces: the paste URL, optional `@veyanet/sdk`, and `https://api.veyanet.tech`.
 
@@ -9,9 +9,9 @@ From zero to a verified chain ping using **public** VEYA surfaces: the paste URL
 ## Table of contents
 
 1. [What you will use](#1-what-you-will-use)
-2. [Part 1 — Connect the public MCP](#2-part-1--connect-the-public-mcp)
-3. [Part 2 — Product API key (writes)](#3-part-2--product-api-key-writes)
-4. [Part 3 — TypeScript SDK](#4-part-3--typescript-sdk)
+2. [Part 1 - Connect the public MCP](#2-part-1---connect-the-public-mcp)
+3. [Part 2 - Product API key (writes)](#3-part-2---product-api-key-writes)
+4. [Part 3 - TypeScript SDK](#4-part-3---typescript-sdk)
 5. [What consensus and sealed mean for you](#5-what-consensus-and-sealed-mean-for-you)
 6. [Optional: run the HTTP binary yourself](#6-optional-run-the-http-binary-yourself)
 7. [If something fails](#7-if-something-fails)
@@ -41,9 +41,9 @@ flowchart LR
 
 ---
 
-## 2. Part 1 — Connect the public MCP
+## 2. Part 1 - Connect the public MCP
 
-### Step 1 — Add the connector
+### Step 1 - Add the connector
 
 In Claude or Cursor, add a custom MCP server with **Streamable HTTP** (not stdio):
 
@@ -59,7 +59,7 @@ curl -s https://mcp.veyanet.tech/health
 
 You want `service` = `@veyanet/mcp` and `sealed` mentioning AES-256-GCM. The default `network` is Mainnet.
 
-### Step 2 — Service info
+### Step 2 - Service info
 
 Ask the agent:
 
@@ -75,13 +75,13 @@ You should see:
 - Writes need a product API key **and your funded wallet** (not the hosted signer)
 - Fleet belongs to the product API; unreachable capacity fails closed
 
-### Step 3 — Live chain ping
+### Step 3 - Live chain ping
 
 > Call `veya_ping_chain`.
 
-Confirm a recent block number and the expected contract. The chain ID is checked inside the SDK. If this fails, later verify/write will fail too — RPC or pin problem.
+Confirm a recent block number and the expected contract. The chain ID is checked inside the SDK. If this fails, later verify/write will fail too - RPC or pin problem.
 
-### Step 4 — Verify a real transaction
+### Step 4 - Verify a real transaction
 
 > Call `veya_verify_transaction` with  
 > `0xd68ab19671f0a3be63651cb6d6e24f5decf591da981708502827bca3689d31d8`
@@ -92,7 +92,7 @@ Expect parsed `Veya.sol` events (for example `CommitmentStored`) and a digest. O
 
 This proves the commitment is on-chain.
 
-### Step 5 — Product API health
+### Step 5 - Product API health
 
 > Call `veya_api_health`.
 
@@ -100,7 +100,7 @@ This is `GET https://api.veyanet.tech/health`. This shows API and fleet status. 
 
 ---
 
-## 3. Part 2 — Product API key (writes)
+## 3. Part 2 - Product API key (writes)
 
 Create a `veya_dev_…` or `veya_live_…` key at [app.veyanet.tech](https://app.veyanet.tech): connect your wallet, open **System → API Keys**, and create a Dev (`veya_dev_…`) or Live (`veya_live_…`) key. The key is shown once. Guests cannot mint keys.
 
@@ -122,7 +122,7 @@ To Build rooms you need a **product API key** from a wallet login. MCP has no wa
 
 ---
 
-## 4. Part 3 — TypeScript SDK
+## 4. Part 3 - TypeScript SDK
 
 If you are writing a backend or script:
 
@@ -192,12 +192,12 @@ More: [VERIFICATION.md](./VERIFICATION.md).
 
 ## 8. Next reading
 
-- [TOOLS.md](./TOOLS.md) — every tool, arguments, what it does **not** do  
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — pictures of layers and trust  
-- [NETWORK_PIN.md](./NETWORK_PIN.md) — chain constants  
-- [AUTHENTICATION.md](./AUTHENTICATION.md) — product key vs your wallet  
-- [SDK_BRIDGE.md](./SDK_BRIDGE.md) — MCP vs SDK  
-- [PAID_CALLS.md](./PAID_CALLS.md) — Metered Call Guard (metered calls from your own wallet)
+- [TOOLS.md](./TOOLS.md) - every tool, arguments, what it does **not** do  
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - pictures of layers and trust  
+- [NETWORK_PIN.md](./NETWORK_PIN.md) - chain constants  
+- [AUTHENTICATION.md](./AUTHENTICATION.md) - product key vs your wallet  
+- [SDK_BRIDGE.md](./SDK_BRIDGE.md) - MCP vs SDK  
+- [PAID_CALLS.md](./PAID_CALLS.md) - Metered Call Guard (metered calls from your own wallet)
 
 ---
 

@@ -1,4 +1,4 @@
-# System Architecture — `@veyanet/mcp`
+# System Architecture - `@veyanet/mcp`
 
 **Thin HTTP gate. Thick cryptography lives in `@veyanet/sdk`. Product rooms live on `https://api.veyanet.tech`.**
 
@@ -447,7 +447,7 @@ Consensus and sealed-node are separate processes the **product API** (or a self-
 | Piece | HTTP | What “success” means |
 |-------|------|----------------------|
 | Validator | `POST /execute` | Node returns a BLAKE3 hash + ML-DSA sig of the payload |
-| Quorum in SDK | — | At least **2 of 3** hashes **match**. No match → `consensus_reached: false` |
+| Quorum in SDK | - | At least **2 of 3** hashes **match**. No match → `consensus_reached: false` |
 | Sealed-node | `POST /protected` | AES-256-GCM seal; MCP runs `requireVerifiedSeal` so `verified: false` cannot look like success |
 
 If the MCP host’s `VEYA_VALIDATOR_NODES` still point at empty loopback, `veya_run_consensus` fails or reports no quorum.
@@ -513,7 +513,7 @@ On-chain ML-DSA **verify** is not done inside the EVM. The chain stores hashes a
 | MCP host down | Connector timeout | `curl https://mcp.veyanet.tech/health` |
 | Robinhood RPC down | `veya_ping_chain` / verify fail | Check public RPC |
 | Product API down | Guest, registry, proofs fail | `veya_api_health` |
-| Product API `degraded` | Health body says validators/sealed unreachable | Fleet on the **API** host — MCP describe can still work |
+| Product API `degraded` | Health body says validators/sealed unreachable | Fleet on the **API** host - MCP describe can still work |
 | Validators down | `consensus_reached: false` or tool error | Do not treat as success |
 | Sealed down | `veya_sealed_execute` / protected exec error | Fail closed |
 | Guest + Build tool | MCP `isError` / product API 403 | Create a product API key at app.veyanet.tech |
@@ -548,14 +548,14 @@ These must stay true in code and docs:
 
 | Term | Meaning here |
 |------|----------------|
-| MCP | Model Context Protocol — JSON-RPC tools for agents |
+| MCP | Model Context Protocol - JSON-RPC tools for agents |
 | Streamable HTTP | MCP over `POST` + JSON or SSE. The public path. A local single-client stdio mode also exists (`--stdio`) |
 | Service info | `veya_describe` JSON (and `/health`) stating what is live |
 | Product API | Hosted HTTP at `api.veyanet.tech` (rooms, guest, registry) |
 | Fleet | Validator nodes + sealed-node owned by that API (or a self-host operator) |
 | Boundnet | Deny-by-default tool routing between agents |
 | Use | Guest-allowed product path (list/stamp proofs) |
-| Build | Create rooms, deploy agents, protected exec — wallet, not guest |
+| Build | Create rooms, deploy agents, protected exec - wallet, not guest |
 | Host signer | Unused on the own-wallet MCP write path. Gas is sent from the user's wallet. |
 | Commitment | 32-byte digest stored on chain |
 | Fail closed | Returns an error or false when a step can't complete |
@@ -606,12 +606,12 @@ Trust notes:
 
 ## Related docs
 
-- [TOOLS.md](./TOOLS.md) — every tool in simple words  
-- [TRANSPORT.md](./TRANSPORT.md) — HTTP endpoints and headers  
-- [AUTHENTICATION.md](./AUTHENTICATION.md) — Bearer vs session  
-- [CONFIGURATION.md](./CONFIGURATION.md) — env vars  
-- [DEPLOYMENT.md](./DEPLOYMENT.md) — TLS host  
-- [SDK_BRIDGE.md](./SDK_BRIDGE.md) — exact SDK imports  
-- [NETWORK_PIN.md](./NETWORK_PIN.md) — chain constants  
-- [VERIFICATION.md](./VERIFICATION.md) — how to prove it  
-- [QUICKSTART.md](./QUICKSTART.md) — first five minutes  
+- [TOOLS.md](./TOOLS.md) - every tool in simple words  
+- [TRANSPORT.md](./TRANSPORT.md) - HTTP endpoints and headers  
+- [AUTHENTICATION.md](./AUTHENTICATION.md) - Bearer vs session  
+- [CONFIGURATION.md](./CONFIGURATION.md) - env vars  
+- [DEPLOYMENT.md](./DEPLOYMENT.md) - TLS host  
+- [SDK_BRIDGE.md](./SDK_BRIDGE.md) - exact SDK imports  
+- [NETWORK_PIN.md](./NETWORK_PIN.md) - chain constants  
+- [VERIFICATION.md](./VERIFICATION.md) - how to prove it  
+- [QUICKSTART.md](./QUICKSTART.md) - first five minutes  

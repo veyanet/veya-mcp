@@ -1,4 +1,4 @@
-# Networks — `@veyanet/mcp`
+# Networks - `@veyanet/mcp`
 
 The default profile is **Mainnet**. **Testnet** is `ROBINHOOD_NETWORK=testnet`. MCP and `@veyanet/sdk` use the same profiles. Numeric ids are listed once in the tables below.
 
@@ -85,7 +85,7 @@ GitHub (when published): [veyanet/veya-mcp](https://github.com/veyanet/veya-mcp)
 | Sealed | AES-256-GCM |
 | Public connector | `https://mcp.veyanet.tech/mcp` |
 | Fleet | Owned by the product API (`api.veyanet.tech`) |
-| Operator fleet defaults | Self-host MCP may call `<validator-1..3-url>` and `:<sealed-port>` when colocated — see [CONFIGURATION.md](./CONFIGURATION.md) |
+| Operator fleet defaults | Self-host MCP may call `<validator-1..3-url>` and `:<sealed-port>` when colocated - see [CONFIGURATION.md](./CONFIGURATION.md) |
 
 ---
 

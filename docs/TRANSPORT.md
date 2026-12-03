@@ -1,4 +1,4 @@
-# Transport — `@veyanet/mcp`
+# Transport - `@veyanet/mcp`
 
 How bytes move between an MCP client and this server. Cryptography is not defined here; see [ARCHITECTURE.md](./ARCHITECTURE.md) and [SDK_BRIDGE.md](./SDK_BRIDGE.md).
 
@@ -11,7 +11,7 @@ Source of truth: `src/http.ts`, `src/landingPage.ts`, `src/cli.ts`.
 1. [What clients speak](#1-what-clients-speak)
 2. [Public connector](#2-public-connector)
 3. [HTTP endpoints](#3-http-endpoints)
-4. [POST /mcp (stateless — the product path)](#4-post-mcp-stateless--the-product-path)
+4. [POST /mcp (stateless - the product path)](#4-post-mcp-stateless---the-product-path)
 5. [POST /mcp/session (optional)](#5-post-mcpsession-optional)
 6. [GET /health](#6-get-health)
 7. [GET / landing](#7-get--landing)
@@ -74,13 +74,13 @@ Public paste URL is `https://mcp.veyanet.tech/mcp`.
 
 ---
 
-## 4. POST /mcp (stateless — the product path)
+## 4. POST /mcp (stateless - the product path)
 
 This is what `https://mcp.veyanet.tech/mcp` hits.
 
 For **each** request, `src/http.ts` does:
 
-1. `createMcpServer(cfg)` — **new** tool registry every time.
+1. `createMcpServer(cfg)` - **new** tool registry every time.
 2. `StreamableHTTPServerTransport` with `sessionIdGenerator: undefined` (no session id).
 3. `server.connect(transport)` then `transport.handleRequest(req, res, req.body)`.
 4. On `res.close`, close transport and server.

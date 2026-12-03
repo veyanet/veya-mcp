@@ -1,4 +1,4 @@
-# SDK Bridge — `@veyanet/mcp` ↔ `@veyanet/sdk`
+# SDK Bridge - `@veyanet/mcp` ↔ `@veyanet/sdk`
 
 This MCP server **imports** `@veyanet/sdk` for hashing, PQ crypto, receipt parsing, and `Veya.sol` writes. Product rooms go through `fetch` to the product API.
 

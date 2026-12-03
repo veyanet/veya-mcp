@@ -148,7 +148,7 @@ async function apiJson(path: string, init: RequestInit & { apiKey?: string; toke
 const results: Array<{ group: string; name: string; ok: boolean; note: string }> = [];
 function check(group: string, name: string, ok: boolean, note = "") {
   results.push({ group, name, ok, note });
-  console.log(`[${ok ? "PASS" : "FAIL"}] [${group}] ${name}${note ? ` — ${redact(note).slice(0, 180)}` : ""}`);
+  console.log(`[${ok ? "PASS" : "FAIL"}] [${group}] ${name}${note ? ` - ${redact(note).slice(0, 180)}` : ""}`);
 }
 
 async function walletLogin(user: ethers.Wallet): Promise<string> {
