@@ -3,7 +3,7 @@
   "name": "io.github.veyanet/veya",
   "title": "VEYA",
   "description": "Check, limit, record and prove AI agent actions with 2-of-3 validators and onchain proofs.",
-  "version": "1.2.13",
+  "version": "1.3.0",
   "websiteUrl": "https://veyanet.tech/docs",
   "repository": {
     "url": "https://github.com/veyanet/veya-mcp",
