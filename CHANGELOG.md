@@ -6,13 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [Unreleased]
+## [1.3.0] - 2026-12-03
 
 ### Changed
-- `veya_permission_request` now prepares a MetaMask Advanced Permission (default) or, with `mode: "allowance"` and `totalCap`, one capped token approve transaction. The typed-signature submit step is replaced by `veya_permission_confirm` (`response` from the wallet, or the approve `txHash`). The old typed-sign routes answer `410 LEGACY_GRANT_OFF` on the hosted API. Tool count unchanged (75, 78 with the Metered Call Guard).
+- `veya_permission_request` now prepares a MetaMask Advanced Permission (default) or, with `mode: "allowance"` and `totalCap`, one capped token approve transaction. The typed-signature submit step is replaced by `veya_permission_confirm` (`response` from the wallet, or the approve `txHash`). The old typed-sign routes answer `410 LEGACY_GRANT_OFF` on the hosted API. The server lists 75 tools, 78 with the Metered Call Guard.
 
 ### Added
 - 22 wallet-permission, task and activity tools (`veya_permission_*`, `veya_permissions_*`, `veya_emergency_stop`, `veya_revoke_confirm_many`, `veya_wallet_upgrade_confirm`, `veya_task_*`, `veya_tasks_*`, `veya_activity_receipts`). None accepts a private key: grants, approvals and revokes return what the user's wallet must sign or send. Spend and run send an `Idempotency-Key`. Receipts keep `evidence: "on_chain" | "recorded_by_veya"`. With them and `veya_progress_stats` (below) the server lists 75 tools, 78 with the Metered Call Guard. README section 7 adds a prompt-injection note.
+- `VEYA_PAID_VALIDATOR_RPCS` and `VEYA_PAID_SOLANA_RPCS` override the shipped Solana RPC lists at deploy time. The provider check still runs on the result.
+- Payment checks read Solana transactions up to version 1 (`maxSupportedTransactionVersion: 1`). Version 1 transactions are now common on Solana mainnet, and the older setting could not read them.
 - `apiRequest` accepts extra headers (it cannot override auth or network headers).
 - `veya_progress_stats` (no key): Veya's public progress numbers from the API's new `GET /v1/stats`. These are agents, permissions, receipts by kind and evidence, allowed vs blocked, approvals, payments and ETH volume under permissions, unique wallets, call counts and a 30-day series. One network per reply. Every figure carries `source` (`on_chain` / `read_from_chain` / `recorded_by_veya`), `network` and `asOf`. The server now lists 75 tools (78 with the Metered Call Guard). `docs/STATS.md` explains each number. Test: `src/progressStats.test.ts`.
 - Requests to the product API carry `X-Veya-Client: mcp/<version>` so the API can count MCP traffic. The header carries the version only: no tool name, key or user data.
@@ -21,7 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `veya_public_stats` description now names what `/public/stats` returns and points to `veya_progress_stats`.
 - These tools keep `chainId` inside an EIP-712 domain and inside a wallet transaction, which signing needs. All other tool output still hides chain ids.
 
-## [1.2.13] — 2026-11-06
+## [1.2.13] - 2026-11-06
 
 Version alignment release: `@veyanet/mcp` and `@veyanet/sdk` both ship as 1.2.13, and the MCP pins that SDK exactly. No tool, schema or behaviour changes since 1.2.12: the server lists 52 tools, or 55 with the Metered Call Guard on.
 
@@ -35,7 +37,7 @@ Version alignment release: `@veyanet/mcp` and `@veyanet/sdk` both ship as 1.2.13
 - `server.json` and `server.no-auth-header.json` still said `1.2.11` in 1.2.12. They now match the package version.
 - `docs/SDK_BRIDGE.md`, `docs/ARCHITECTURE.md`, `docs/README.md` and `docs/PAID_CALLS.md` described an SDK 1.2.11 pin; they now say 1.2.13.
 
-## [1.2.12] — 2026-11-01
+## [1.2.12] - 2026-11-01
 
 Adds one tool for the product API's $VEYA account tiers and the `/stats` endpoint. The server lists 52 tools, or 55 with the Metered Call Guard on.
 
@@ -49,7 +51,7 @@ Adds one tool for the product API's $VEYA account tiers and the `/stats` endpoin
 - Package version **1.2.12** (`MCP_SERVICE_VERSION`, `/health`, the landing page), the config tests, the README badge and the docs (`ARCHITECTURE.md`, `CONFIGURATION.md`, `DEPLOYMENT.md`, `TRANSPORT.md`, `SDK_BRIDGE.md`, `docs/README.md`). Tool counts in the README, `docs/TOOLS.md`, `docs/ARCHITECTURE.md` and `docs/VERIFICATION.md` are now 52 / 55.
 - `@veyanet/sdk` stays at **1.2.11** (exact pin); the MCP does not need the SDK's new tiers client. (This is what was published as 1.2.12; 1.2.13 moves the pin so the MCP and SDK versions match.)
 
-## [1.2.11] — 2026-10-30
+## [1.2.11] - 2026-10-30
 
 Version, dependency, wording and documentation release. No tool, schema or behaviour changes since 1.2.10: the server still lists 51 tools, or 54 with the Metered Call Guard on. Some tool descriptions and error message texts are reworded (see Changed); their codes are the same.
 
@@ -60,7 +62,7 @@ Version, dependency, wording and documentation release. No tool, schema or behav
 - Public wording. The opt-in x402 feature is now called **Metered Call Guard** in the docs, README, CHANGELOG, landing page, receipt page and tool descriptions. The operator's own chain wallet is called the **host signer**. The validator checks are described as "distributed" and "separate". Tool names (`veya_paid_*`), the receipt path `/receipts/paid/…`, environment variables (`VEYA_PAID_*`, `*_RELAYER_*`), config keys, JSON fields (such as `operatorRelayerWrites`) and the `paid` run state are unchanged. Docs anchors changed with the headings (for example `#7-metered-call-guard`).
 - Refusal reasons now end "Nothing was signed or spent." The daily seal limit errors now say "host-signer sends" and the `payerPrivateKey required` error says "not the hosted signer". Error codes are unchanged.
 - `docs/TOOLS.md` (`veya_api_health`): the product API `/health` no longer shows the host signer address, the chain id or the RPC URL. A low receipt balance shows in `notices` and does not make `status` `degraded`. This matches the API server shipped alongside this release.
-- The `veya_ping_chain` description now reads "Ping Robinhood Chain RPC — block, contract", matching its reply, which does not carry the chain id. `docs/TOOLS.md`, `docs/VERIFICATION.md` and `docs/DEPLOYMENT.md` wording follows the reply fields and the Metered Call Guard name.
+- The `veya_ping_chain` description now reads "Ping Robinhood Chain RPC - block, contract", matching its reply, which does not carry the chain id. `docs/TOOLS.md`, `docs/VERIFICATION.md` and `docs/DEPLOYMENT.md` wording follows the reply fields and the Metered Call Guard name.
 - `src/config.test.ts` and `scripts/verify-live-workflow.ts` sent an old `clientInfo` version (`1.2.0`, `1.2.1`); they now send `1.2.11`. Test and script only.
 - A test fixture in `src/paid/callerPayer.test.ts` now uses an obviously fake placeholder string in place of a real-format Solana key string. Test only; nothing ships differently.
 
@@ -75,7 +77,7 @@ Version, dependency, wording and documentation release. No tool, schema or behav
 
 ---
 
-## [1.2.10] — 2026-10-25
+## [1.2.10] - 2026-10-25
 
 This release completes the Metered Call Guard introduced in 1.2.9: every run is tied to a VEYA account, the caller signs with their own Solana and Robinhood Chain keys, and every refusal now has one stable, machine-readable shape.
 
@@ -121,7 +123,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 - `veya_paid_run` is private to the API key's account. Receipt links are public payment proof and contain no API key, wallet keys, request input or provider answer.
 - Keys and API keys never appear in replies, receipts, saved runs or logs.
 
-## [1.2.9] — 2026-10-25
+## [1.2.9] - 2026-10-25
 
 ### Added
 - **Metered Call Guard** (opt-in, `VEYA_PAID_CALLS=1`). Three tools: `veya_paid_discover` (read-only quote and policy preview), `veya_paid_call` (one guarded call) and `veya_paid_run` (read or resume a run; never pays). An agent calls an x402 resource under a fixed VEYA policy: tool, host, resource, network, asset, payee, per-call cap, task budget, call count, approval threshold and input are checked before anything is signed. Guide: [docs/PAID_CALLS.md](./docs/PAID_CALLS.md).
@@ -142,7 +144,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 ### Unchanged
 - Without `VEYA_PAID_CALLS=1` the server lists the same 51 tools and routes as before (54 with it on). No contract change.
 
-## [1.2.8] — 2026-10-17
+## [1.2.8] - 2026-10-17
 
 ### Fixed (launch)
 - `veya_run_protected_execution` sends `discloseFields` / `sealFields`; sealed values are stored only as AES-256-GCM ciphertext.
@@ -171,7 +173,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.7] — 2026-10-02
+## [1.2.7] - 2026-10-02
 
 ### Added
 - `ROBINHOOD_NETWORK=mainnet` selects the guard profile:, mainnet RPC, mainnet explorer, and `VEYA_MAINNET_RELAYER_PRIVATE_KEY` only. The testnet host signer key is not read on that profile. Default stays testnet. An explicit empty contract still sends nothing. The deployed address is recorded in Unreleased above.
@@ -181,7 +183,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.6] — 2026-10-02
+## [1.2.6] - 2026-10-02
 
 ### Added
 - Mainnet profile when `ROBINHOOD_NETWORK=mainnet`:, mainnet RPC, mainnet explorer. The host reads `VEYA_MAINNET_RELAYER_PRIVATE_KEY` only. The protocol address landed later; see Unreleased.
@@ -191,7 +193,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.5] — 2026-10-02
+## [1.2.5] - 2026-10-02
 
 ### Added
 - `veya_seal_decision` first landed here, with the sealed runtime before any receipt and `SEALED_UNREACHABLE` when the sealed node does not answer.
@@ -200,15 +202,15 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.4] — 2026-10-01
+## [1.2.4] - 2026-10-01
 
 ### Added
-- A receipt that called a different contract returns the full proof object. `refusal` is `transaction did not target Veya.sol — not a VEYA proof`.
+- A receipt that called a different contract returns the full proof object. `refusal` is `transaction did not target Veya.sol - not a VEYA proof`.
 - Service version, health `version`, and `veya_describe` report **1.2.4**.
 
 ---
 
-## [1.2.3] — 2026-09-30
+## [1.2.3] - 2026-09-30
 
 ### Added
 - `veya_prove`: text, canonical JSON, or a receipt hash in, one proof object out. A receipt with no VEYA log is a refusal. Without `anchor`, the result is the digest and `anchored` is false. Anchor writes one commitment only when `payerPrivateKey` and an existing `environmentId` are both passed, then reads that transaction back. Anchor without a payer key is a refusal. Neither of those sends a transaction. A refusal sets MCP `isError`.
@@ -217,7 +219,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.2] — 2026-09-29
+## [1.2.2] - 2026-09-29
 
 ### Changed
 - Service version, health `version`, and `veya_describe` report **1.2.2**.
@@ -226,7 +228,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.1] — 2026-09-20
+## [1.2.1] - 2026-09-20
 
 ### Added
 - Product API client (`src/api.ts`) for session tools against `https://api.veyanet.tech` with `X-Api-Key`.
@@ -248,7 +250,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.2.0] — 2026-09-17
+## [1.2.0] - 2026-09-17
 
 ### Changed
 - Product tools take `apiKey` (`veya_dev_` / `veya_live_`) and forward `X-Api-Key` to `https://api.veyanet.tech`.
@@ -262,7 +264,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.1.1] — 2026-09-14
+## [1.1.1] - 2026-09-14
 
 ### Changed
 - Docs expanded for the public paste URL: full tool catalog, architecture charts, transport, auth, and verification.
@@ -270,7 +272,7 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 
 ---
 
-## [1.1.0] — 2026-09-11
+## [1.1.0] - 2026-09-11
 
 ### Added
 - Full public tool surface: PQ crypto, fleet/sealed/coordination, local memory, public registry + on-chain reads, product API session tools (guest login, environments, agents, proofs, Boundnet).
@@ -280,10 +282,10 @@ This release completes the Metered Call Guard introduced in 1.2.9: every run is 
 ### Changed
 - Package is no longer a 6-tool teaser; auth tiers and fail-closed fleet/writes remain.
 - Landing `GET /` redesigned: always advertises `https://mcp.veyanet.tech/mcp`.
-- Docs rewritten for GitHub strangers: public MCP + `@veyanet/sdk` + `api.veyanet.tech` only. Consensus validators are backend/API-owned — no your host user path.
+- Docs rewritten for GitHub strangers: public MCP + `@veyanet/sdk` + `api.veyanet.tech` only. Consensus validators are backend/API-owned - no your host user path.
 
 
-## [1.0.0] — 2026-09-07
+## [1.0.0] - 2026-09-07
 
 ### Added
 - **Canonical Package Release**: Official `@veyanet/mcp` Streamable HTTP Model Context Protocol server for VEYA on Robinhood Chain.
