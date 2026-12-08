@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased]
+
+Docs only. No tool, schema or behaviour changes: the server still lists 75 tools, 78 with the Metered Call Guard.
+
+### Changed
+- `docs/TOOLS.md`: wallet permissions are on for Robinhood Chain mainnet on `api.veyanet.tech` (since 8 Dec 2026). A server without a spending key still answers `DELEGATE_NOT_CONFIGURED` on spend calls.
+- `docs/TOOLS.md`: `veya_permissions_config` returns the spending key as `delegate.address` and `delegate.configured` (the docs used to name an `enabled` field the API does not return).
+- `docs/STATS.md` status note: mainnet permission, payment and receipt totals can now go above 0.
+
 ## [1.3.0] - 2026-12-03
 
 ### Changed

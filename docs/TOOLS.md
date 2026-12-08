@@ -756,7 +756,7 @@ Links identity hash to execution hash on chain (`anchorPqAttestation`).
 
 # 8. Wallet permissions, priced tasks and activity
 
-**Auth: Key or wallet session.** Every tool here takes `apiKey` (product key) or `sessionToken` (wallet session). Guest sessions can read but every write answers 403. None of these tools accepts a private key: grants, approvals, upgrades and revokes return what the user's own wallet must sign or send. Spend and run send an `Idempotency-Key`. Wallet permissions are included in 1.3.0 and turn on when the server's production spending key is set; until then spend calls answer `DELEGATE_NOT_CONFIGURED` and nothing can be spent.
+**Auth: Key or wallet session.** Every tool here takes `apiKey` (product key) or `sessionToken` (wallet session). Guest sessions can read but every write answers 403. None of these tools accepts a private key: grants, approvals, upgrades and revokes return what the user's own wallet must sign or send. Spend and run send an `Idempotency-Key`. Wallet permissions are on for Robinhood Chain mainnet (since 8 Dec 2026) on `api.veyanet.tech`. On a server without a spending key, spend calls answer `DELEGATE_NOT_CONFIGURED` and nothing can be spent.
 
 ## Wallet permissions
 
@@ -768,7 +768,7 @@ Links identity hash to execution hash on chain (`anchorPqAttestation`).
 
 **Arguments.** `apiKey` or `sessionToken`.
 
-**What you get back.** `{ httpStatus, body }` with the network, the Delegation Framework contract addresses, Veya's spending key address and `enabled`. When the production spending key is not set, `enabled` is false and spend calls answer `DELEGATE_NOT_CONFIGURED`.
+**What you get back.** `{ httpStatus, body }` with the network, the Delegation Framework contract addresses and Veya's spending key (`delegate.address`, `delegate.configured`). When the server has no spending key, `delegate.configured` is false and spend calls answer `DELEGATE_NOT_CONFIGURED`.
 
 ### `veya_permissions_account`
 
