@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [Unreleased]
+## [1.3.1] - 2026-12-08
 
-Docs only. No tool, schema or behaviour changes: the server still lists 75 tools, 78 with the Metered Call Guard.
+Docs and version only. No tool, schema or behaviour changes: the server still lists 75 tools, 78 with the Metered Call Guard. Pins `@veyanet/sdk` 1.3.1 exactly.
 
 ### Changed
 - `docs/TOOLS.md`: wallet permissions are on for Robinhood Chain mainnet on `api.veyanet.tech` (since 8 Dec 2026). A server without a spending key still answers `DELEGATE_NOT_CONFIGURED` on spend calls.
